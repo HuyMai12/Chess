@@ -1402,49 +1402,51 @@
         function updateStatus() {
            const statusDiv = document.getElementById('status');
            const statusText = document.getElementById('statusMessage');
-			
-           if (gameState.gameOver) {
-				
+		   const currentPlayerCap = gameState.currentPlayer.charAt(0).toUpperCase() + gameState.currentPlayer.slice(1);
+		   const opponentCap = gameState.currentPlayer === 'white' ? 'Black' : 'White';
+		   let message = '';
+		   let background = 'rgba(0, 0, 0, 0.4)';
+		   const createDrawMsg = (reason) => {
+				return `${reason} <span style="font-size: 0.9em; opacity: 0.8; font-weight: normal; margin-left: 5px;">(${currentPlayerCap} to move)</span>`;
+			};
+			if (gameState.promotionPending) {
+				message = `${currentPlayerCap}: Choose promotion`;
+				background = 'rgba(0, 100, 0, 0.5)'; 
+			} 
+			else if (gameState.gameOver) {
+				//Game Over
+				background = 'rgba(100, 100, 100, 0.5)'; 
+
 				if (gameState.checkmate) {
-					 const opponent = gameState.currentPlayer === 'white' ? 'Black' : 'White';
-					 statusText.textContent = `Checkmate! ${opponent} wins!`;
-					 statusDiv.style.background = 'rgba(200, 0, 0, 0.5)';
-				}
-				
-                else if (gameState.stalemate) {
-                    statusText.textContent = 'Draw by stalemate!';
-                    statusDiv.style.background = 'rgba(100, 100, 100, 0.5)';
-                } else if (gameState.threefoldRepetition) { 
-                    statusText.textContent = 'Draw by threefold repetition!';
-					statusDiv.style.background = 'rgba(100, 100, 100, 0.5)';
-                } else if (gameState.fiftyMoveDraw) {
-					statusText.textContent = 'Draw by 50-move rule!';
-					statusDiv.style.background = 'rgba(100, 100, 100, 0.5)';
-				} else if (gameState.insufficientMaterial) {
-					statusText.textContent = 'Draw by insufficient material!';
-					statusDiv.style.background = 'rgba(100, 100, 100, 0.5)';
-				}
+					message = `Checkmate! ${opponentCap} wins!`;
+					background = 'rgba(200, 0, 0, 0.5)'; 
+				} 
+				else if (gameState.stalemate) {
+					message = createDrawMsg('Draw by stalemate!');
+				} 
+				else if (gameState.threefoldRepetition) {
+					message = createDrawMsg('Draw by threefold repetition!');
+				} 
+				else if (gameState.fiftyMoveDraw) {
+					message = createDrawMsg('Draw by 50-move rule!');
+				} 
+				else if (gameState.insufficientMaterial) {
+					message = createDrawMsg('Draw by insufficient material!');
+				} 
 				else {
-                    statusText.textContent = 'Game Over!';
-                }
-            } 
-            else if (gameState.promotionPending) {
-                const player = gameState.currentPlayer.charAt(0).toUpperCase() + gameState.currentPlayer.slice(1);
-                statusText.textContent = `${player}: Choose promotion`;
-                statusDiv.style.background = 'rgba(0, 100, 0, 0.5)';
-  
-            } else {
-                const player = gameState.currentPlayer.charAt(0).toUpperCase() + gameState.currentPlayer.slice(1);
-                
-                if (gameState.check[gameState.currentPlayer]) {
-                    statusText.textContent = `${player} is in CHECK!`;
-                    statusDiv.style.background = 'rgba(200, 0, 0, 0.5)';
-                } else {
-                    statusText.textContent = `${player}'s turn to play`;
-                    statusDiv.style.background = 'rgba(0, 0, 0, 0.4)';
-                }
-   
-            }
+					message = 'Game Over!';
+				}
+			} 
+			else {
+				if (gameState.check[gameState.currentPlayer]) {
+					message = `${currentPlayerCap} is in CHECK!`;
+					background = 'rgba(200, 0, 0, 0.5)'; 
+				} else {
+					message = `${currentPlayerCap}'s turn to play`;
+				}
+			}
+    statusText.innerHTML = message;
+    statusDiv.style.background = background;
         }
         
         // Initialize the game
@@ -1452,6 +1454,5 @@
     </script>
 </body>
 </html>
-
 
 
