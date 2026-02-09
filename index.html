@@ -64,8 +64,11 @@
 
 		#statusMessage {
 			position: absolute;
-			left: 55%;
-			transform: translateX(-50%);
+			left: 50%;
+			transform: translateX(-37%);
+			flex-direction: column;
+			text-align: center;
+			width: max-content;
 		}
 
 		.counter {
@@ -1208,7 +1211,7 @@
                 updateCheckStatus();
                 
                 // Only switch players if game isn't over
-                if (!gameState.gameOver) { 
+                if (!gameState.gameOver || gameState.threefoldRepetition || gameState.insufficientMaterial) { 
                     gameState.currentPlayer = gameState.currentPlayer === 'white' ? 'black' : 'white';
 					  // Check if the new current player is in checkmate or stalemate
 					const currentColor = gameState.currentPlayer;
@@ -1407,7 +1410,7 @@
 		   let message = '';
 		   let background = 'rgba(0, 0, 0, 0.4)';
 		   const createDrawMsg = (reason) => {
-				return `${reason} <span style="font-size: 0.9em; opacity: 0.8; font-weight: normal; margin-left: 5px;">(${currentPlayerCap} to move)</span>`;
+				return `<div>${reason}</div><span style="display: block; font-size: 0.75em; opacity: 0.8; font-weight: normal; margin-top: 2px;">(${currentPlayerCap} to move)</span>`;
 			};
 			if (gameState.promotionPending) {
 				message = `${currentPlayerCap}: Choose promotion`;
@@ -1422,13 +1425,13 @@
 					background = 'rgba(200, 0, 0, 0.5)'; 
 				} 
 				else if (gameState.stalemate) {
-					message = createDrawMsg('Draw by stalemate!');
+					message = 'Draw by stalemate!';
 				} 
 				else if (gameState.threefoldRepetition) {
 					message = createDrawMsg('Draw by threefold repetition!');
 				} 
 				else if (gameState.fiftyMoveDraw) {
-					message = createDrawMsg('Draw by 50-move rule!');
+					message = 'Draw by 50-move rule!';
 				} 
 				else if (gameState.insufficientMaterial) {
 					message = createDrawMsg('Draw by insufficient material!');
